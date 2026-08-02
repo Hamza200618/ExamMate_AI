@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Quizzes{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="quiz-list-page">
+    <!-- Header -->
+    <section class="glass-panel quiz-list-header animate-in" style="--delay: 0">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <p class="dash-eyebrow mb-1">
+                    <i class="bi bi-journal-text me-1"></i>Quizzes
+                </p>
+                <h1 class="dash-title mb-1">Available Quizzes</h1>
+                <p class="dash-subtitle mb-0">
+                    Take AI-generated quizzes based on your uploaded notes. Track your progress and improve.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{{ url_for('upload.index') }}" class="btn btn-outline-glow btn-sm">
+                    <i class="bi bi-cloud-upload me-1"></i>Upload Notes
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Available quizzes -->
+    <section class="mt-4 animate-in" style="--delay: 1">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="bi bi-stars me-2 text-primary"></i>AI-Generated Quizzes
+                    </h2>
+                    <p class="panel-subtitle mb-0">Select a quiz to start</p>
+                </div>
+            </div>
+
+            {% if available %}
+            <div class="row g-3">
+                {% for item in available %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="quiz-card glass-panel h-100">
+                        <div class="quiz-card-header d-flex justify-content-between align-items-start mb-2">
+                            <div class="quiz-card-icon">
+                                <i class="bi bi-patch-question"></i>
+                            </div>
+                            <span class="badge badge-glass">{{ item.language }}</span>
+                        </div>
+                        <h3 class="quiz-card-title">
+                            {{ item.upload.file_name if item.upload else 'Untitled' }}
+                        </h3>
+                        <p class="quiz-card-meta text-muted small mb-3">
+                            <i class="bi bi-calendar3 me-1"></i>{{ item.created_at.strftime('%b %d, %Y') }}
+                            {% if item.mcqs %}
+                            &middot; <i class="bi bi-list-ol me-1"></i>
+                            {% set mcq_list = item.mcqs | from_json %}
+                            {{ mcq_list | length if mcq_list else '?' }} questions
+                            {% endif %}
+                        </p>
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <a href="{{ url_for('quiz.start', content_id=item.id, mode='standard') }}"
+                               class="btn btn-glow btn-sm flex-fill">
+                                <i class="bi bi-play-fill me-1"></i>Standard
+                            </a>
+                            <a href="{{ url_for('quiz.start', content_id=item.id, mode='practice') }}"
+                               class="btn btn-outline-glow btn-sm flex-fill">
+                                <i class="bi bi-book me-1"></i>Practice
+                            </a>
+                            <a href="{{ url_for('quiz.start', content_id=item.id, mode='exam') }}"
+                               class="btn btn-outline-glow btn-sm flex-fill">
+                                <i class="bi bi-shield me-1"></i>Exam
+                            </a>
+                            <a href="{{ url_for('quiz.start', content_id=item.id, mode='adaptive') }}"
+                               class="btn btn-outline-glow btn-sm flex-fill">
+                                <i class="bi bi-graph-up me-1"></i>Adaptive
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                <h4 class="mt-3 fw-semibold">No Quizzes Available</h4>
+                <p class="text-muted mb-3">
+                    Upload study notes and generate AI content with MCQs to create quizzes.
+                </p>
+                <a href="{{ url_for('upload.index') }}" class="btn btn-glow">
+                    <i class="bi bi-cloud-arrow-up me-2"></i>Upload Notes
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Past results -->
+    {% if past_results %}
+    <section class="mt-4 animate-in" style="--delay: 2">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>Recent Results
+                    </h2>
+                    <p class="panel-subtitle mb-0">Your last {{ past_results | length }} quiz attempts</p>
+                </div>
+                <a href="{{ url_for('quiz.history') }}" class="btn btn-outline-glow btn-sm">
+                    <i class="bi bi-eye me-1"></i>View All
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table quiz-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Topic</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in past_results %}
+                        <tr>
+                            <td class="quiz-topic-cell">{{ r.topic }}</td>
+                            <td>
+                                <span class="badge {% if r.passed %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ r.score }}/{{ r.total_questions }} ({{ r.percentage }}%)
+                                </span>
+                            </td>
+                            <td class="quiz-date-cell">{{ r.attempted_at.strftime('%b %d, %Y') }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('quiz.result', result_id=r.id) }}"
+                                   class="btn btn-sm btn-outline-glow">
+                                    <i class="bi bi-bar-chart me-1"></i>Results
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

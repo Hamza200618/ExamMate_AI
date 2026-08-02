@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Guess Paper Generator{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/exam_predictor.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="predictor-page">
+    <!-- Header -->
+    <section class="glass-panel predictor-header animate-in" style="--delay: 0">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <p class="dash-eyebrow mb-1"><i class="bi bi-magic me-1"></i>Smart Exam Predictor</p>
+                <h1 class="dash-title mb-1">Generate Your Guess Paper</h1>
+                <p class="dash-subtitle mb-0">Upload lecture notes and past papers. AI predicts exam topics, detects repeated questions, and generates a probability-based guess paper.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <span class="badge badge-glass"><i class="bi bi-info-circle me-1"></i>Max {{ max_files }} files each</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step 1: Upload Files -->
+    <section class="mt-4 animate-in" style="--delay: 1">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title"><i class="bi bi-cloud-upload me-2 text-primary"></i>Step 1: Upload Files</h2>
+                    <p class="panel-subtitle mb-0">Drag & drop or click to upload lecture notes and past papers (PDF or TXT).</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="upload-zone" id="lectureZone">
+                        <div class="upload-zone-inner">
+                            <i class="bi bi-book fs-1 text-primary"></i>
+                            <h5 class="mt-2 fw-semibold">Lecture Notes</h5>
+                            <p class="small text-muted mb-2">Upload your course notes (max {{ max_files }})</p>
+                            <input type="file" id="lectureInput" class="d-none" accept=".pdf,.txt" multiple>
+                            <button class="btn btn-outline-glow btn-sm" id="lectureBtn"><i class="bi bi-plus-lg me-1"></i>Select Files</button>
+                        </div>
+                        <div class="upload-zone-files" id="lectureFiles"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="upload-zone" id="paperZone">
+                        <div class="upload-zone-inner">
+                            <i class="bi bi-file-earmark-text fs-1 text-warning"></i>
+                            <h5 class="mt-2 fw-semibold">Past Papers</h5>
+                            <p class="small text-muted mb-2">Upload past exam papers (max {{ max_files }})</p>
+                            <input type="file" id="paperInput" class="d-none" accept=".pdf,.txt" multiple>
+                            <button class="btn btn-outline-glow btn-sm" id="paperBtn"><i class="bi bi-plus-lg me-1"></i>Select Files</button>
+                        </div>
+                        <div class="upload-zone-files" id="paperFiles"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 text-center">
+                <div id="uploadProgress" class="d-none">
+                    <div class="progress mb-2" style="height:6px"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+                    <small class="text-muted" id="progressText">Uploading...</small>
+                </div>
+                <div class="d-flex align-items-center justify-content-center gap-3 mt-2">
+                    <button class="btn btn-glow btn-lg" id="analyseBtn" disabled>
+                        <i class="bi bi-lightning-fill me-2"></i>Generate Guess Paper
+                    </button>
+                    <button class="btn btn-outline-glow btn-sm" id="clearPredictionBtn" style="display:none;">
+                        <i class="bi bi-trash3 me-1"></i>Clear Prediction
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Course Validation Alert (hidden by default) -->
+    <section class="mt-4 animate-in d-none" style="--delay: 2" id="courseAlert">
+        <div class="glass-panel" style="border-color: rgba(251,113,133,0.3) !important; background: rgba(251,113,133,0.04) !important;">
+            <div class="d-flex align-items-start gap-3">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-3"></i>
+                <div>
+                    <h3 class="fw-semibold text-danger mb-2">Course Mismatch Detected</h3>
+                    <div id="courseErrorMessage" class="text-muted"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step 2: Report -->
+    <section class="mt-4 animate-in d-none" style="--delay: 2" id="reportSection">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title"><i class="bi bi-file-earmark-check me-2 text-success"></i>Guess Paper Report</h2>
+                    <p class="panel-subtitle mb-0" id="reportSubtitle">Analysis complete</p>
+                </div>
+                <button class="btn btn-outline-glow btn-sm" id="downloadPdfBtn"><i class="bi bi-download me-1"></i>Download PDF</button>
+            </div>
+
+            <!-- Course Info -->
+            <div class="row g-3 mb-4" id="courseInfo">
+                <div class="col-md-6">
+                    <div class="glass-panel p-3">
+                        <small class="text-muted text-uppercase">Lecture Course</small>
+                        <h5 class="fw-semibold mb-0" id="lectureCourseDisplay">-</h5>
+                        <small class="text-muted" id="lectureCourseConfidence"></small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-panel p-3">
+                        <small class="text-muted text-uppercase">Past Paper Course</small>
+                        <h5 class="fw-semibold mb-0" id="paperCourseDisplay">-</h5>
+                        <small class="text-muted" id="paperCourseConfidence"></small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detected Topics -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-tags me-2 text-primary"></i>Detected Topics</h3>
+                <div id="detectedTopics" class="d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Confidence + Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card glass-panel h-100">
+                        <div class="stat-icon stat-icon--cyan"><i class="bi bi-shield-check"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Confidence</span>
+                            <span class="stat-value" id="confidenceValue">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card glass-panel h-100">
+                        <div class="stat-icon stat-icon--violet"><i class="bi bi-collection"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Lectures</span>
+                            <span class="stat-value" id="lectureCount">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card glass-panel h-100">
+                        <div class="stat-icon stat-icon--amber"><i class="bi bi-file-text"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Past Papers</span>
+                            <span class="stat-value" id="paperCount">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card glass-panel h-100">
+                        <div class="stat-icon stat-icon--rose"><i class="bi bi-question-circle"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Questions</span>
+                            <span class="stat-value" id="questionCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-7">
+                    <div class="glass-panel chart-panel">
+                        <div class="panel-header mb-2"><div><h3 class="panel-title">Topic Frequency Analysis</h3><p class="panel-subtitle mb-0">Distribution of past paper questions by topic</p></div></div>
+                        <div class="chart-wrap" style="height:260px"><canvas id="topicFreqChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="glass-panel chart-panel">
+                        <div class="panel-header mb-2"><div><h3 class="panel-title">Topic Probability</h3><p class="panel-subtitle mb-0">Lecture-paper similarity score</p></div></div>
+                        <div class="chart-wrap" style="height:260px"><canvas id="topicProbChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Probability Topics -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-star-fill text-warning me-2"></i>High Probability Topics</h3>
+                <div id="highProbabilityTopics" class="row g-2"></div>
+            </div>
+
+            <!-- Repeated Questions -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-arrow-repeat text-info me-2"></i>Repeated Questions</h3>
+                <div id="repeatedQuestions" class="topic-sentences-list"></div>
+            </div>
+
+            <!-- Matched Important Questions -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-lightbulb text-warning me-2"></i>Matched Important Questions</h3>
+                <p class="text-muted small mb-2">Generated using Lecture Notes + Past Papers similarity analysis.</p>
+                <div id="suggestedQuestions" class="topic-sentences-list"></div>
+            </div>
+
+            <!-- Surprise Topics -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-clock-history text-primary me-2"></i>Surprise Topics</h3>
+                <p class="text-muted small mb-2">Topics that have not appeared recently but are strongly covered in lectures.</p>
+                <div id="surpriseTopics" class="row g-2"></div>
+            </div>
+
+            <!-- Suggested Long Questions -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-pencil-square text-success me-2"></i>Suggested Long Questions</h3>
+                <div id="suggestedLongQuestions" class="topic-sentences-list"></div>
+            </div>
+
+            <!-- Suggested Short Questions -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-pencil text-info me-2"></i>Suggested Short Questions</h3>
+                <div id="suggestedShortQuestions" class="topic-sentences-list"></div>
+            </div>
+
+            <!-- Suggested MCQs -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-list-check text-warning me-2"></i>Suggested Multiple Choice Questions</h3>
+                <div id="suggestedMcqs" class="topic-sentences-list"></div>
+            </div>
+
+            <!-- Revision Recommendations -->
+            <div class="mb-4">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-bar-chart text-danger me-2"></i>Revision Recommendations</h3>
+                <p class="text-muted small mb-2">Topics requiring more focus.</p>
+                <div id="revisionRecommendations"></div>
+            </div>
+
+            <!-- AI Remark -->
+            <div class="mb-3">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-robot text-primary me-2"></i>AI Remark</h3>
+                <div id="aiRemark" class="glass-panel p-3 text-muted small"></div>
+                <p class="text-muted small mt-2" id="finalConfidenceDisplay"></p>
+            </div>
+
+            <!-- Topic Probabilities Table -->
+            <div class="mb-3">
+                <h3 class="fw-semibold mb-2"><i class="bi bi-table me-2 text-primary"></i>Topic Probability Breakdown</h3>
+                <div class="table-responsive">
+                    <table class="table ml-table mb-0 " id="probabilityTable">
+                        <thead class="tab"><tr><th>Topic</th><th>Lecture Probability</th><th>Paper Frequency</th><th>Confidence</th><th>Status</th></tr></thead>
+                        <tbody class="tabl" id="probabilityTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<input type="hidden" id="csrfToken" value="{{ csrf_token() }}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/exam_predictor.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}ML Analytics{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ml.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ml-page">
+    <!-- Header -->
+    <section class="glass-panel ml-header animate-in" style="--delay: 0">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <p class="dash-eyebrow mb-1">
+                    <i class="bi bi-cpu me-1"></i>Machine Learning
+                </p>
+                <h1 class="dash-title mb-1">Topic Importance Classifier</h1>
+                <p class="dash-subtitle mb-0">
+                    Analyse your uploaded notes — ML predicts which topics are
+                    <strong class="text-white">High</strong>,
+                    <strong class="text-white">Medium</strong>, or
+                    <strong class="text-white">Low</strong> importance.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <button class="btn btn-outline-glow btn-sm" id="retrainBtn">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Retrain Model
+                </button>
+                <div id="retrainStatus" class="d-none mt-2 small"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model Performance Summary -->
+    {% if metrics and metrics.accuracy %}
+    <section class="mt-4 animate-in" style="--delay: 1">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="glass-panel ml-metric-card h-100">
+                    <div class="ml-metric-icon ml-metric-icon--acc"><i class="bi bi-bullseye"></i></div>
+                    <div class="ml-metric-body">
+                        <span class="ml-metric-value">{{ "%.1f"|format(metrics.accuracy * 100) }}%</span>
+                        <span class="ml-metric-label">Model Accuracy</span>
+                        <small class="text-muted">{{ metrics.test_samples }} test samples</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel ml-metric-card h-100">
+                    <div class="ml-metric-icon ml-metric-icon--data"><i class="bi bi-database"></i></div>
+                    <div class="ml-metric-body">
+                        <span class="ml-metric-value">{{ metrics.total_samples }}</span>
+                        <span class="ml-metric-label">Training Samples</span>
+                        <small class="text-muted">{{ metrics.features }} TF-IDF features</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel ml-metric-card h-100">
+                    <div class="ml-metric-icon ml-metric-icon--classes"><i class="bi bi-layers"></i></div>
+                    <div class="ml-metric-body">
+                        <span class="ml-metric-value">{{ metrics.classes | length }}</span>
+                        <span class="ml-metric-label">Classes</span>
+                        <small class="text-muted">{{ metrics.classes | join(', ') }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Classification Report -->
+    <section class="mt-4 animate-in" style="--delay: 2">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title"><i class="bi bi-table me-2 text-primary"></i>Classification Report</h2>
+                    <p class="panel-subtitle mb-0">Per-class precision, recall, and F1-score</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table ml-table mb-0">
+                    <thead>
+                        <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for cls in metrics.classes %}
+                        {% set cr = metrics.classification_report.get(cls, {}) %}
+                        <tr>
+                            <td class="fw-semibold">{{ cls }}</td>
+                            <td>{{ "%.2f"|format(cr.get('precision', 0)) }}</td>
+                            <td>{{ "%.2f"|format(cr.get('recall', 0)) }}</td>
+                            <td>{{ "%.2f"|format(cr.get('f1-score', 0)) }}</td>
+                            <td>{{ cr.get('support', 0) | int }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confusion Matrix -->
+    <section class="mt-4 animate-in" style="--delay: 3">
+        <div class="glass-panel text-center">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title"><i class="bi bi-grid-3x3 me-2 text-primary"></i>Confusion Matrix</h2>
+                    <p class="panel-subtitle mb-0">Actual vs predicted classifications</p>
+                </div>
+            </div>
+            <img src="{{ url_for('static', filename='images/confusion_matrix.png') }}"
+                 alt="Confusion Matrix" class="img-fluid ml-cm-img"
+                 onerror="this.style.display='none'">
+        </div>
+    </section>
+
+    {% else %}
+    <!-- Model Not Trained -->
+    <section class="mt-4 animate-in" style="--delay: 1">
+        <div class="glass-panel text-center py-5">
+            <i class="bi bi-robot text-muted" style="font-size: 3rem;"></i>
+            <h3 class="mt-3 fw-semibold">Model Not Trained</h3>
+            <p class="text-muted mb-3">Train the topic importance classifier first.</p>
+            <button class="btn btn-glow" id="trainBtn"><i class="bi bi-play-fill me-2"></i>Train Model Now</button>
+            <div id="trainStatus" class="mt-3 d-none"></div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Uploads Section — Topic Analysis -->
+    <section class="mt-4 animate-in" style="--delay: 4">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="bi bi-file-earmark-text me-2 text-primary"></i>Analyse Your Uploaded Notes
+                    </h2>
+                    <p class="panel-subtitle mb-0">
+                        Select an upload below, then click on any topic sentence to see its predicted importance.
+                    </p>
+                </div>
+            </div>
+
+            {% if uploads %}
+            <div class="row g-3" id="uploadList">
+                {% for up in uploads %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="upload-card glass-panel" data-upload-id="{{ up.id }}">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-file-earmark-pdf upload-card-icon"></i>
+                            <div class="flex-grow-1 min-w-0">
+                                <h3 class="upload-card-title">{{ up.file_name }}</h3>
+                                <small class="text-muted">
+                                    {{ up.total_sentences }} topic sentences &middot; {{ up.upload_date }}
+                                </small>
+                            </div>
+                        </div>
+                        <p class="upload-card-sample small text-muted mb-3">
+                            <i class="bi bi-quote me-1"></i>{{ up.sample_sentence }}
+                        </p>
+                        <button class="btn btn-glow btn-sm w-100 select-upload-btn">
+                            <i class="bi bi-search me-1"></i>Analyse Topics
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-inbox text-muted fs-1"></i>
+                <p class="text-muted mt-2 mb-0">
+                    No uploaded notes with extractable text found.
+                    <a href="{{ url_for('upload.index') }}" class="link-glow">Upload notes</a> first.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Topic Sentences Panel (hidden until an upload is selected) -->
+    <section class="mt-4 animate-in d-none" style="--delay: 5" id="topicsPanel">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title" id="topicsTitle">
+                        <i class="bi bi-list-columns me-2 text-primary"></i>Topic Sentences
+                    </h2>
+                    <p class="panel-subtitle mb-0" id="topicsSubtitle">
+                        Click a sentence to predict its importance level
+                    </p>
+                </div>
+                <button class="btn btn-outline-glow btn-sm" id="batchAnalyseBtn">
+                    <i class="bi bi-lightning me-1"></i>Analyse All
+                </button>
+            </div>
+            <div id="topicSentencesList" class="topic-sentences-list">
+                <!-- Rendered by JS -->
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="text-muted mt-2 mb-0">Loading topic sentences...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prediction Result Panel -->
+    <section class="mt-4 animate-in d-none" style="--delay: 6" id="resultPanel">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title"><i class="bi bi-bar-chart me-2 text-primary"></i>Prediction Result</h2>
+                    <p class="panel-subtitle mb-0">Importance classification for the selected topic</p>
+                </div>
+            </div>
+            <div id="resultContent">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+    </section>
+    <!-- ── Mistake Pattern Classifier ──────────────────────────────── -->
+    <section class="mt-4 animate-in" style="--delay: 8">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="bi bi-exclamation-triangle me-2 text-warning"></i>Mistake Pattern Classifier
+                    </h2>
+                    <p class="panel-subtitle mb-0">
+                        Analyses your quiz results to classify mistakes as
+                        <strong class="text-danger">Conceptual</strong>,
+                        <strong class="text-warning">Careless</strong>, or
+                        <strong class="text-info">Guessing</strong>.
+                    </p>
+                </div>
+                <button class="btn btn-outline-glow btn-sm" id="analyseMistakesBtn">
+                    <i class="bi bi-search me-1"></i>Analyse Mistakes
+                </button>
+            </div>
+            <div id="mistakeResult" class="d-none">
+                <div class="row g-3">
+                    <div class="col-lg-5">
+                        <div class="chart-wrap" style="height:240px"><canvas id="mistakeChart"></canvas></div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div id="mistakeSummary"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="mistakeEmpty" class="text-center py-4">
+                <i class="bi bi-pie-chart text-muted" style="font-size:2.5rem;"></i>
+                <p class="text-muted mt-2 mb-0">Take some quizzes first, then analyse your mistake patterns.</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<input type="hidden" id="csrfToken" value="{{ csrf_token() }}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/ml.js') }}"></script>
+{% endblock %}

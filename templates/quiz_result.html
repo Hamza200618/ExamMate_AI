@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="quiz-result-page">
+    {% if result %}
+    <!-- Single result view -->
+    <section class="glass-panel result-header animate-in" style="--delay: 0">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <p class="dash-eyebrow mb-1">
+                    <i class="bi bi-bar-chart me-1"></i>Quiz Complete
+                </p>
+                <h1 class="dash-title mb-1">{{ result.topic }}</h1>
+                <p class="dash-subtitle mb-0">
+                    Attempted {{ result.attempted_at.strftime('%B %d, %Y at %I:%M %p') }}
+                    {% if result.time_taken %}
+                    &middot; {{ (result.time_taken // 60) }}m {{ (result.time_taken % 60) }}s
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{{ url_for('quiz.index') }}" class="btn btn-outline-glow btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Quizzes
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Score card -->
+    <section class="mt-4 animate-in" style="--delay: 1">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="glass-panel result-score-card text-center h-100">
+                    <div class="result-score-ring">
+                        <svg viewBox="0 0 120 120" class="result-ring-svg">
+                            <circle cx="60" cy="60" r="52" class="result-ring-bg"/>
+                            <circle cx="60" cy="60" r="52" class="result-ring-fill"
+                                    style="--result-progress: {{ result.percentage }};
+                                           stroke: {{ '#22c55e' if result.passed else '#fb7185' }};">
+                            </circle>
+                        </svg>
+                        <div class="result-score-label">
+                            <span class="result-percent">{{ result.percentage }}%</span>
+                            <span class="result-fraction">{{ result.score }}/{{ result.total_questions }}</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge {% if result.passed %}bg-success{% else %}bg-danger{% endif %} fs-6 px-3 py-2">
+                            {% if result.passed %}
+                            <i class="bi bi-check-circle me-1"></i>Passed
+                            {% else %}
+                            <i class="bi bi-x-circle me-1"></i>Needs Improvement
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="glass-panel result-stat-card h-100">
+                            <div class="result-stat-icon result-stat-icon--correct">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+                            <div class="result-stat-body">
+                                <span class="result-stat-value">{{ result.score }}</span>
+                                <span class="result-stat-label">Correct</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="glass-panel result-stat-card h-100">
+                            <div class="result-stat-icon result-stat-icon--wrong">
+                                <i class="bi bi-x-lg"></i>
+                            </div>
+                            <div class="result-stat-body">
+                                <span class="result-stat-value">{{ result.total_questions - result.score }}</span>
+                                <span class="result-stat-label">Incorrect</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="glass-panel result-stat-card h-100">
+                            <div class="result-stat-icon result-stat-icon--time">
+                                <i class="bi bi-clock"></i>
+                            </div>
+                            <div class="result-stat-body">
+                                <span class="result-stat-value">
+                                    {% if result.time_taken %}
+                                    {{ (result.time_taken // 60) }}:{{ '%02d' | format(result.time_taken % 60) }}
+                                    {% else %}
+                                    --
+                                    {% endif %}
+                                </span>
+                                <span class="result-stat-label">Time Taken</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="glass-panel result-stat-card h-100">
+                            <div class="result-stat-icon result-stat-icon--accuracy">
+                                <i class="bi bi-bullseye"></i>
+                            </div>
+                            <div class="result-stat-body">
+                                <span class="result-stat-value">{{ result.percentage }}%</span>
+                                <span class="result-stat-label">Accuracy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weak areas -->
+    {% if weak_areas %}
+    <section class="mt-4 animate-in" style="--delay: 2">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="bi bi-exclamation-triangle text-warning me-2"></i>Areas for Improvement
+                    </h2>
+                    <p class="panel-subtitle mb-0">Review these topics to improve your score</p>
+                </div>
+            </div>
+            <div class="row g-2">
+                {% for area in weak_areas %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="weak-area-item">
+                        <i class="bi bi-dot text-warning"></i>
+                        <span>{{ area }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Detailed answer review -->
+    {% if details %}
+    <section class="mt-4 animate-in" style="--delay: 3">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="bi bi-list-check text-primary me-2"></i>Answer Review
+                    </h2>
+                    <p class="panel-subtitle mb-0">Review each question and your answers</p>
+                </div>
+            </div>
+            {% for d in details %}
+            <div class="result-question-item glass-panel mb-3 {% if d.is_correct %}result-correct{% else %}result-wrong{% endif %}">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="result-q-icon">
+                        {% if d.is_correct %}
+                        <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                        {% else %}
+                        <i class="bi bi-x-circle-fill text-danger fs-4"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <p class="fw-semibold mb-2">Q{{ loop.index }}: {{ d.question }}</p>
+                        <div class="result-options">
+                            {% for opt in d.options %}
+                            <div class="result-option {% if opt.startswith(d.correct_answer) %}option-correct{% elif opt.startswith(d.user_answer) and not d.is_correct %}option-wrong{% endif %}">
+                                {{ opt }}
+                                {% if opt.startswith(d.correct_answer) %}
+                                <i class="bi bi-check-circle-fill text-success ms-1"></i>
+                                {% elif opt.startswith(d.user_answer) and not d.is_correct %}
+                                <i class="bi bi-x-circle-fill text-danger ms-1"></i>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if not d.is_correct and d.explanation %}
+                        <div class="result-explanation mt-2">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle me-1"></i>{{ d.explanation }}
+                            </small>
+                        </div>
+                        {% endif %}
+                        <div class="result-answer-line mt-2">
+                            <small>
+                                <strong>Your answer:</strong>
+                                <span class="{% if d.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                    {{ d.user_answer or '(none)' }}
+                                </span>
+                                &middot;
+                                <strong>Correct answer:</strong>
+                                <span class="text-success">{{ d.correct_answer }}</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Actions -->
+    <section class="mt-4 mb-3 animate-in" style="--delay: 4">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('quiz.index') }}" class="btn btn-glow">
+                <i class="bi bi-list-ol me-2"></i>All Quizzes
+            </a>
+            {% if result.content_id %}
+            <a href="{{ url_for('gemini.view', upload_id=result.content.upload_id, content_id=result.content_id) }}"
+               class="btn btn-outline-glow">
+                <i class="bi bi-stars me-1"></i>View Source
+            </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Recent results sidebar -->
+    {% if recent_results and recent_results | length > 1 %}
+    <section class="mt-4 animate-in" style="--delay: 4">
+        <div class="glass-panel">
+            <div class="panel-header mb-3">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>Other Recent Results
+                    </h2>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table quiz-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Topic</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in recent_results %}
+                        {% if r.id != result.id %}
+                        <tr>
+                            <td>{{ r.topic }}</td>
+                            <td><span class="badge {% if r.passed %}bg-success{% else %}bg-danger{% endif %}">{{ r.score }}/{{ r.total_questions }}</span></td>
+                            <td class="quiz-date-cell">{{ r.attempted_at.strftime('%b %d, %Y') }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('quiz.result', result_id=r.id) }}" class="btn btn-sm btn-outline-glow">
+                                    <i class="bi bi-eye me-1"></i>View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% elif results %}
+    <!-- History list view -->
+    <section class="glass-panel animate-in" style="--delay: 0">
+        <div class="panel-header mb-3">
+            <div>
+                <p class="dash-eyebrow mb-1">
+                    <i class="bi bi-clock-history me-1"></i>History
+                </p>
+                <h1 class="dash-title mb-1">Quiz History</h1>
+                <p class="dash-subtitle mb-0">All your past quiz attempts</p>
+            </div>
+            <a href="{{ url_for('quiz.index') }}" class="btn btn-outline-glow btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+        {% if results %}
+        <div class="table-responsive">
+            <table class="table quiz-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Date</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td class="quiz-topic-cell">{{ r.topic }}</td>
+                        <td><span class="badge {% if r.passed %}bg-success{% else %}bg-danger{% endif %}">{{ r.score }}/{{ r.total_questions }}</span></td>
+                        <td>{{ r.percentage }}%</td>
+                        <td class="quiz-date-cell">{{ r.attempted_at.strftime('%b %d, %Y') }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('quiz.result', result_id=r.id) }}" class="btn btn-sm btn-outline-glow">
+                                <i class="bi bi-bar-chart me-1"></i>Results
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-3 mb-0">No quiz attempts yet.</p>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

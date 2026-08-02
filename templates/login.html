@@ -1,0 +1,24 @@
+{% extends 'layouts/auth.html' %}
+{% from 'partials/_form_field.html' import render_field %}
+
+{% block title %}Sign In{% endblock %}
+
+{% block auth_content %}
+<h2 class="auth-heading fw-bold mb-1">Welcome back</h2>
+<p class="text-muted mb-4">Sign in to continue learning with {{ app_name }}</p>
+
+<form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.email, 'bi-envelope') }}
+    {{ render_field(form.password, 'bi-lock') }}
+    {{ render_field(form.remember) }}
+    <div class="d-grid gap-2 mt-4">
+        {{ form.submit(class="btn btn-primary btn-lg") }}
+    </div>
+</form>
+{% endblock %}
+
+{% block auth_footer %}
+Don't have an account?
+<a href="{{ url_for('auth.signup') }}" class="fw-semibold">Create one</a>
+{% endblock %}

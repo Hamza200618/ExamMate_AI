@@ -1,0 +1,122 @@
+{% macro render_mcqs(mcqs_json) %}
+{% set mcqs = mcqs_json | from_json if mcqs_json is string else mcqs_json %}
+{% if mcqs %}
+<div class="gemini-section">
+    <h3 class="gemini-section-title">
+        <i class="bi bi-check2-circle text-primary me-2"></i>Multiple Choice Questions
+    </h3>
+    {% for q in mcqs %}
+    <div class="gemini-item glass-panel">
+        <p class="gemini-question fw-semibold">Q{{ loop.index }}: {{ q.question }}</p>
+        <ul class="list-unstyled mb-2">
+            {% for opt in q.options %}
+            <li class="gemini-option">{{ opt }}</li>
+            {% endfor %}
+        </ul>
+        <details class="gemini-answer-details">
+            <summary class="text-primary fw-medium" style="cursor:pointer;">
+                <i class="bi bi-eye me-1"></i>Show Answer
+            </summary>
+            <div class="mt-2">
+                <p class="mb-1"><strong>Answer:</strong> {{ q.answer }}</p>
+                <p class="text-muted mb-0">{{ q.explanation }}</p>
+            </div>
+        </details>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro render_questions(questions_json) %}
+{% set questions = questions_json | from_json if questions_json is string else questions_json %}
+{% if questions %}
+<div class="gemini-section">
+    <h3 class="gemini-section-title">
+        <i class="bi bi-question-circle text-warning me-2"></i>Short Questions
+    </h3>
+    {% for q in questions %}
+    <div class="gemini-item glass-panel">
+        <div class="d-flex justify-content-between align-items-start">
+            <p class="gemini-question fw-semibold mb-2">Q{{ loop.index }}: {{ q.question }}</p>
+            <span class="badge {% if q.difficulty == 'hard' %}badge-weak{% elif q.difficulty == 'medium' %}badge-glass{% else %}badge-weak{% endif %}">
+                {{ q.difficulty }}
+            </span>
+        </div>
+        <details class="gemini-answer-details">
+            <summary class="text-primary fw-medium" style="cursor:pointer;">
+                <i class="bi bi-eye me-1"></i>Show Answer
+            </summary>
+            <div class="mt-2">
+                <p class="mb-0">{{ q.answer }}</p>
+            </div>
+        </details>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro render_explanations(explanations_json) %}
+{% set explanations = explanations_json | from_json if explanations_json is string else explanations_json %}
+{% if explanations %}
+<div class="gemini-section">
+    <h3 class="gemini-section-title">
+        <i class="bi bi-book text-info me-2"></i>Explanations
+    </h3>
+    {% for e in explanations %}
+    <div class="gemini-item glass-panel">
+        <h4 class="fw-semibold mb-2">{{ e.topic }}</h4>
+        <p>{{ e.explanation }}</p>
+        {% if e.analogy %}
+        <div class="gemini-analogy">
+            <i class="bi bi-lightbulb text-warning me-1"></i>
+            <strong>Analogy:</strong> {{ e.analogy }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+<!-- ---- Output ---- -->
+<div class="gemini-results">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="panel-title mb-0">
+            <i class="bi bi-stars text-primary me-2"></i>Generated Results
+        </h2>
+        <span class="badge badge-glass">{{ content.language }} &middot; {{ content.created_at.strftime('%b %d, %Y') }}</span>
+    </div>
+
+    <!-- Summary -->
+    {% if content.summary %}
+    <div class="gemini-section">
+        <h3 class="gemini-section-title">
+            <i class="bi bi-file-text text-success me-2"></i>Summary
+        </h3>
+        <div class="gemini-item glass-panel">
+            <div class="gemini-summary-text">{{ content.summary | safe }}</div>
+        </div>
+    </div>
+    {% endif %}
+
+    {{ render_mcqs(content.mcqs) }}
+    {{ render_questions(content.questions) }}
+    {{ render_explanations(content.explanations) }}
+
+    <!-- Actions -->
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <form method="POST" action="{{ url_for('gemini.generate', upload_id=upload.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="all">
+            <input type="hidden" name="language" value="{{ content.language }}">
+            <button type="submit" class="btn btn-outline-glow btn-sm">
+                <i class="bi bi-arrow-clockwise me-1"></i>Regenerate
+            </button>
+        </form>
+        <a href="{{ url_for('gemini.history', upload_id=upload.id) }}" class="btn btn-outline-glow btn-sm">
+            <i class="bi bi-clock-history me-1"></i>History
+        </a>
+    </div>
+</div>

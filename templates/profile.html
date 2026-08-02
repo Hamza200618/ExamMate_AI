@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% from 'partials/_form_field.html' import render_field %}
+
+{% block title %}Profile{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+        <!-- Profile header -->
+        <div class="glass-panel mb-4 animate-in" style="--delay: 0">
+            <div class="d-flex align-items-center gap-3">
+                <div class="profile-avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div>
+                    <h1 class="h3 fw-bold mb-1" style="color: var(--dash-text);">{{ user.username }}</h1>
+                    <p style="color: var(--dash-muted);" class="mb-0">{{ user.email }}</p>
+                    <small style="color: var(--dash-muted); opacity: 0.7;">
+                        Member since {{ user.created_at.strftime('%B %d, %Y') }}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Settings -->
+        <div class="glass-panel animate-in" style="--delay: 1">
+            <div class="panel-header mb-3">
+                <h2 class="panel-title">
+                    <i class="bi bi-gear me-2 text-primary"></i>Account Settings
+                </h2>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.profile') }}" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        {{ render_field(form.username, 'bi-person') }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ render_field(form.email, 'bi-envelope') }}
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium" for="preferred_language" style="color: var(--dash-text);">Preferred Language</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-translate"></i></span>
+                                <select class="form-select" id="preferred_language" name="preferred_language" style="background: var(--dash-surface); color: var(--dash-text); border: 1px solid var(--dash-glass-border);">
+                                    {% for value, label in [('English','English'),('Urdu','Urdu'),('Roman Urdu','Roman Urdu')] %}
+                                    <option value="{{ value }}" {% if user.preferred_language == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr style="border-color: var(--dash-glass-border);" class="my-4">
+                <h3 class="h6 fw-semibold text-uppercase mb-3" style="color: var(--dash-muted);">Change Password</h3>
+                <div class="row g-3">
+                    <div class="col-12">
+                        {{ render_field(form.current_password, 'bi-key') }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ render_field(form.new_password, 'bi-lock') }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ render_field(form.confirm_new_password, 'bi-shield-lock') }}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    {{ form.submit(class="btn btn-glow") }}
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-glow">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sign out card -->
+        <div class="glass-panel mt-4 animate-in" style="--delay: 2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h3 class="h6 fw-semibold mb-1" style="color: var(--dash-text);">Sign out</h3>
+                    <p style="color: var(--dash-muted);" class="small mb-0">End your current session on this device.</p>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-glow" style="border-color: rgba(251,113,133,0.4); color: var(--dash-rose);">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

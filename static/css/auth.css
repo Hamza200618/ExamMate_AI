@@ -1,0 +1,41 @@
+.auth-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e8f0fe 0%, #f4f6f9 50%, #ffffff 100%);
+    padding: 2rem 1rem;
+}
+
+.auth-wrapper {
+    width: 100%;
+    max-width: 480px;
+}
+
+.auth-card {
+    border-radius: 1rem;
+}
+
+.auth-heading {
+    font-size: 1.75rem;
+}
+
+.auth-brand a:hover span {
+    color: var(--bs-primary) !important;
+}
+
+@media (max-width: 575.98px) {
+    .auth-body {
+        padding: 1.25rem 0.75rem;
+        align-items: flex-start;
+    }
+
+    .auth-card .card-body {
+        padding: 1.5rem !important;
+    }
+}
+
+/* Signup form is taller */
+.auth-wrapper.signup-wide {
+    max-width: 520px;
+}

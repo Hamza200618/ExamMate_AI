@@ -1,0 +1,29 @@
+{% macro render_field(field, icon=None) %}
+<div class="mb-3">
+    {% if field.type != 'BooleanField' %}
+    <label class="form-label fw-medium" for="{{ field.id }}">{{ field.label.text }}</label>
+    {% endif %}
+    <div class="{% if icon %}input-group{% endif %}">
+        {% if icon %}
+        <span class="input-group-text"><i class="bi {{ icon }}"></i></span>
+        {% endif %}
+        {% if field.type == 'BooleanField' %}
+        <div class="form-check">
+            {{ field(class="form-check-input") }}
+            <label class="form-check-label" for="{{ field.id }}">{{ field.label.text }}</label>
+        </div>
+        {% elif field.type == 'SelectField' %}
+        {{ field(class="form-select" + (" is-invalid" if field.errors else "")) }}
+        {% elif field.type == 'PasswordField' %}
+        {{ field(class="form-control" + (" is-invalid" if field.errors else "")) }}
+        {% else %}
+        {{ field(class="form-control" + (" is-invalid" if field.errors else "")) }}
+        {% endif %}
+    </div>
+    {% if field.errors %}
+    <div class="invalid-feedback d-block">
+        {% for error in field.errors %}{{ error }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}

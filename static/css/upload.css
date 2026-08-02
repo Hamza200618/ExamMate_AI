@@ -1,0 +1,235 @@
+/* ExamMate AI — Upload Page Styles */
+
+/* Upload zone */
+.upload-zone-wrap {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.upload-dropzone {
+    position: relative;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.25s ease, border-color 0.25s ease;
+    border: 2px dashed var(--dash-glass-border);
+    border-radius: 1rem;
+    background: transparent;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.drag-over {
+    border-color: var(--dash-cyan);
+    background: rgba(34, 211, 238, 0.04);
+}
+
+.upload-dropzone.drag-over .dropzone-icon i {
+    color: var(--dash-cyan);
+    transform: translateY(-4px);
+}
+
+.dropzone-icon i {
+    font-size: 3rem;
+    color: var(--dash-muted);
+    transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.dropzone-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--dash-text);
+    margin: 0.75rem 0 0.25rem;
+}
+
+.dropzone-subtitle {
+    color: var(--dash-muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+.dropzone-hint {
+    font-size: 0.8rem;
+    color: var(--dash-muted);
+}
+
+/* File preview card (after selection) */
+.file-preview {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--dash-glass-border);
+    padding-top: 1.5rem;
+}
+
+.file-preview-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--dash-surface);
+    border: 1px solid var(--dash-glass-border);
+    border-radius: 0.75rem;
+}
+
+.file-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: rgba(34, 211, 238, 0.12);
+    color: var(--dash-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.file-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.file-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--dash-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-size {
+    font-size: 0.8rem;
+    color: var(--dash-muted);
+    margin-top: 0.1rem;
+}
+
+.file-remove {
+    flex-shrink: 0;
+}
+
+/* Preview panel */
+.preview-text-wrap {
+    max-height: 480px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--dash-glass-border);
+}
+
+.preview-text-wrap::-webkit-scrollbar {
+    width: 6px;
+}
+
+.preview-text-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.preview-text-wrap::-webkit-scrollbar-thumb {
+    background: var(--dash-glass-border);
+    border-radius: 3px;
+}
+
+.preview-text {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--dash-text);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    margin: 0;
+}
+
+/* Upload table */
+.upload-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--dash-text);
+    --bs-table-border-color: var(--dash-glass-border);
+    --bs-table-hover-bg: var(--dash-glass);
+    --bs-table-hover-color: var(--dash-text);
+    font-size: 0.9rem;
+}
+
+.upload-table thead th {
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--dash-muted);
+    border-bottom: 1px solid var(--dash-glass-border);
+    padding: 0.75rem 0.5rem;
+}
+
+.upload-table tbody td {
+    padding: 0.75rem 0.5rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--dash-glass-border);
+}
+
+.upload-file-icon {
+    font-size: 1.25rem;
+    color: var(--dash-cyan);
+}
+
+.upload-file-name {
+    font-weight: 500;
+    color: var(--dash-text);
+}
+
+.upload-size-cell,
+.upload-date-cell {
+    color: var(--dash-muted);
+    white-space: nowrap;
+}
+
+/* Toast-like feedback */
+.upload-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 9999;
+    padding: 0.875rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--dash-bg-2);
+    border: 1px solid var(--dash-glass-border);
+    backdrop-filter: blur(12px);
+    color: var(--dash-text);
+    font-size: 0.9rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    animation: toastIn 0.3s ease;
+}
+
+.upload-toast.error {
+    border-color: rgba(251, 113, 133, 0.4);
+}
+
+.upload-toast.success {
+    border-color: rgba(34, 211, 238, 0.4);
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 575.98px) {
+    .upload-dropzone {
+        padding: 2rem 1rem;
+    }
+
+    .dropzone-icon i {
+        font-size: 2.25rem;
+    }
+
+    .preview-text-wrap {
+        max-height: 320px;
+    }
+}

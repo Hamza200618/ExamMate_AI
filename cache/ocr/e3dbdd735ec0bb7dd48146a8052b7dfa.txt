@@ -1,0 +1,120 @@
+_] IS Development & Project Managemant: Agile, SDLC &
+DevOps
+1. SDLC (System Development Life Cycle)
+A structured approach to developing information systems through phases:
+1. Planning — Define scope, budget, timeline.
+2. Analysis — Gather business/use7 requirements.
+3. Design — Blueprin€ of system architecture, UI, DB.
+4. Development — Coding and systern construction.
+5. Testing — Validate against require ments.
+6 Implementation — Deploy inte real environment
+TY. Maintenance —- Ongoing support, bug fixes, upgrades.
+Key Traits: Linear (Waterfalll, documentation-heavy, predictable,
+(24 Waterfall Model
+In the Waterfall model, software is developed ina linear sequence:
+1. First, all the planning i done,
+2. Then analysis, design, coding, testing, and deployment happen one after another,
+3. The customer sees the final product only at the end of the propect.
+C) Issue:
+Ifrequirements change mid-way, or the customer wants something different, t's expensive arid time-
+consuming to fix,
+FY Agile Modek
+Agile works in small, repeating cycles called sprints (usually 1 to 4 weeks), Each sprint delivers a working
+piece of the product.
+Por example:
+* la Sprint 1, you build a login feature,
+* la Sprint 2, you build the profile management.
+* la Sprint 3, you add a dashboard,
+Each sprint ends with 4 review and a demo forthe customer Feedback is gathered and improvernents are
+nade in the next sprint.
+
+What is Agile?
+Agile is 4 project management and software development methodology that emphasizes:
+
++ Flexibility
+
+* Customer collaboration
+
++ lterative progress
+
++ Fast delivery of working sofiware
+
+Instead of trying fo deliver a full product at the end (like in Waterfall}, Agile delivers small, usable parts of
+the product frequently, tn short orcles called “sprints” [typically 12 weeks),
+
+ig Key Principles of Agile (from the Agile Manifesto}:
+
+1. Individuals and interactions over processes and tools
+
+2. Working software over comprehensive documentation
+
+3. Customer collaboration over contract negetiation
+
+4. Responding to change over following 4 fixed plan
+
+WATERFALL
+. ra Sy va) oS, se oo f Sy
+ee a a O—O
+WE CANNOT STOP BEFORE WE DELIVER THE FULL PRODUCT
+AGILE ;
+wos oN fs ,
+(@) O ‘oO (@) (e) fe) (e) eo)
+
+4. 2. Agile Methodology
+A flexible, iterative approach to software development,
+* Based on sprints (short cycles of development)
+* Focuses on customer collaboration, working software, and adaptive planning
+* Emphasizes daily stand-ups, feedback loops, and cross-functional teams
+Popular Frameworks: Scrum, Kanban, XP
+Key Benefit: Rapid response to change,
+f 3. DevOps (Development + Operations)
+Bridges the gap between developers and IT operations.
++ Focuses on automation, continuous integration/delivery (C1I/CD), moritoring
+* Uses tools like Jenkins, Docker, Kubermetes
+Key Goals:
+* Faster delivery
++ Fewer failures
++ Rapid recovery
+0 Scenario-Based Question
+Scenario:
+You are managing a project with the following characteristics:
+Parameter Waterfall ($0L0) Agile
+Initial Estimation hrs} T2aG0 hrs 1008 hrs
+Hourly Rate So0uTr $o0/hr
+Rework Cost due te changes 20% of total ot of total
+Delivery Tine 6 months 3. months
+Of, Calculate the total project cost for both models (including rework],
+02, Which model is more cost-effective and timie-efficient?
+
+Solution
+
+O Waterfall Model
+
++ Base Cost = 1200 hrs = $50 = $60,000
+
+* Rework Cost = 20% of $60,000 = $12,000
+
+* Total Gost = $60,000 + 512,000 = $72,000
+
+* Time = 6 months
+
+0 Agile Model
+
+* Base Cost = 1000 hrs x $60 = $60000
+
+* Rework Cast = 3% of $60-000 = $4,800
+
+* Total Gost = $60,000 + $4,800 = $64,800
+
+* Time = 3 months
+
+Answer Summary
+
+Madel Total Cost Delivery Time
+Viaterfall 972,000 6 manths
+Agile 964,800 5 months
+Conclusion:
+
+Agile is both cheaper (by $7,200) and faster (1 month earlier).
+
+I's better suited for projects where requirements may evolve and faster feedback ts crucial,

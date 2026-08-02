@@ -1,0 +1,23 @@
+{
+  "model_name": "performance",
+  "test_samples": 57,
+  "train_samples": 228,
+  "training_time_seconds": 1.0,
+  "random_state": 42,
+  "mse": 13.1789,
+  "rmse": 3.6303,
+  "r2": 0.9831,
+  "grade_accuracy": 0.0,
+  "mae_points": 2.86,
+  "cv_scores": {
+    "mean": -2.4808,
+    "std": 2.737,
+    "folds": [
+      -4.197154531120593,
+      -0.2506084058451217,
+      -1.2026380068042983,
+      0.2495036200753974,
+      -7.002881623645639
+    ]
+  }
+}

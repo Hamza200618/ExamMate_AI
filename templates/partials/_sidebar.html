@@ -1,0 +1,54 @@
+{% set nav_items = [
+    ('bi-house-door', _('Home'), 'main.index'),
+    ('bi-speedometer2', _('Dashboard'), 'dashboard.index'),
+    ('bi-cloud-upload', _('Upload'), 'upload.index'),
+    ('bi-magic', _('AI Guess Paper'), 'exam_predictor.index'),
+    ('bi-robot', _('Study Buddy'), 'study_buddy.index'),
+    ('bi-journal-text', _('Quizzes'), 'quiz.index'),
+    ('bi-graph-up', _('Analytics'), 'analytics.index'),
+    ('bi-bar-chart', _('ML Analytics'), 'ml.index'),
+] %}
+{% if current_user.is_authenticated %}
+{% set nav_items = nav_items + [('bi-person', _('Profile'), 'auth.profile')] %}
+{% endif %}
+
+<aside class="sidebar d-none d-lg-flex flex-column">
+    <div class="sidebar-header px-3 py-4">
+        <span class="text-uppercase text-muted small fw-semibold">{{ _('Menu') }}</span>
+    </div>
+    <nav class="nav flex-column px-2 pb-4">
+        {% for icon, label, endpoint in nav_items %}
+        <a
+            class="nav-link sidebar-link{% if endpoint and request.endpoint == endpoint %} active{% endif %}"
+            href="{% if endpoint %}{{ url_for(endpoint) }}{% else %}#{% endif %}"
+        >
+            <i class="bi {{ icon }} me-2"></i>{{ label }}
+        </a>
+        {% endfor %}
+    </nav>
+</aside>
+
+<div
+    class="offcanvas offcanvas-start d-lg-none"
+    tabindex="-1"
+    id="sidebarOffcanvas"
+    aria-labelledby="sidebarOffcanvasLabel"
+>
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="sidebarOffcanvasLabel">{{ app_name }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <nav class="nav flex-column px-2">
+            {% for icon, label, endpoint in nav_items %}
+            <a
+                class="nav-link sidebar-link{% if endpoint and request.endpoint == endpoint %} active{% endif %}"
+                href="{% if endpoint %}{{ url_for(endpoint) }}{% else %}#{% endif %}"
+                data-bs-dismiss="offcanvas"
+            >
+                <i class="bi {{ icon }} me-2"></i>{{ label }}
+            </a>
+            {% endfor %}
+        </nav>
+    </div>
+</div>

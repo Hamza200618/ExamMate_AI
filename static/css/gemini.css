@@ -1,0 +1,207 @@
+/* ExamMate AI — Gemini AI Content Styles */
+
+/* Generation form */
+.gemini-select {
+    background: var(--dash-surface) !important;
+    border: 1px solid var(--dash-glass-border) !important;
+    color: var(--dash-text) !important;
+    border-radius: 0.5rem;
+}
+
+.gemini-select:focus {
+    border-color: var(--dash-cyan) !important;
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.15) !important;
+}
+
+.gemini-select option {
+    background: var(--dash-bg-2);
+    color: var(--dash-text);
+}
+
+.btn-generate {
+    width: 100%;
+    padding: 0.85rem 1.5rem;
+    font-size: 1rem;
+}
+
+/* Loading overlay */
+.gemini-loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(10, 14, 23, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gemini-loading-box {
+    text-align: center;
+    max-width: 420px;
+    padding: 2.5rem;
+}
+
+/* Triple ring spinner */
+.gemini-spinner {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+}
+
+.gemini-spinner-ring {
+    position: absolute;
+    inset: 0;
+    border: 3px solid transparent;
+    border-top-color: var(--dash-cyan);
+    border-radius: 50%;
+    animation: geminiSpin 1.2s linear infinite;
+}
+
+.gemini-spinner-ring--delay {
+    inset: 8px;
+    border-top-color: var(--dash-violet);
+    animation-duration: 1.5s;
+    animation-direction: reverse;
+}
+
+.gemini-spinner-ring--delay2 {
+    inset: 16px;
+    border-top-color: var(--dash-amber);
+    animation-duration: 1s;
+}
+
+@keyframes geminiSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* Loading steps */
+.gemini-loading-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--dash-muted);
+}
+
+.step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dash-muted);
+    flex-shrink: 0;
+}
+
+.step.active .step-dot {
+    background: var(--dash-cyan);
+    box-shadow: 0 0 8px var(--dash-glow);
+}
+
+.step.active {
+    color: var(--dash-text);
+}
+
+.step.complete .step-dot {
+    background: #22c55e;
+}
+
+.step.complete {
+    color: #22c55e;
+}
+
+/* Results section */
+.gemini-results {
+    margin-top: 0.5rem;
+}
+
+.gemini-section {
+    margin-bottom: 2rem;
+}
+
+.gemini-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dash-text);
+    margin-bottom: 1rem;
+}
+
+.gemini-item {
+    padding: 1.25rem !important;
+    margin-bottom: 0.75rem;
+}
+
+.gemini-item:last-child {
+    margin-bottom: 0;
+}
+
+.gemini-question {
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.gemini-option {
+    padding: 0.25rem 0;
+    font-size: 0.9rem;
+    color: var(--dash-muted);
+}
+
+.gemini-option::before {
+    content: "";
+    margin-right: 0.5rem;
+}
+
+.gemini-answer-details {
+    margin-top: 0.75rem;
+}
+
+.gemini-answer-details summary {
+    font-size: 0.85rem;
+    user-select: none;
+}
+
+.gemini-analogy {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.15);
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--dash-text);
+}
+
+.gemini-summary-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--dash-text);
+}
+
+/* History list */
+.gemini-history-item {
+    border: 1px solid var(--dash-glass-border) !important;
+    border-radius: 0.5rem !important;
+    margin-bottom: 0.5rem;
+    transition: border-color 0.2s ease;
+}
+
+.gemini-history-item:hover {
+    border-color: var(--dash-cyan) !important;
+}
+
+/* Responsive */
+@media (max-width: 575.98px) {
+    .gemini-loading-box {
+        padding: 1.5rem;
+    }
+
+    .gemini-item {
+        padding: 1rem !important;
+    }
+}

@@ -1,0 +1,72 @@
+{# Displays extracted topics from an upload with structured formatting #}
+{% extends 'base.html' %}
+
+{% block title %}Topic Analysis{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ml.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="upload-topics-page">
+    <section class="glass-panel animate-in" style="--delay: 0">
+        <div class="panel-header mb-3">
+            <div>
+                <h2 class="panel-title">
+                    <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                    <span class="upload-name-display">{{ upload.file_name }}</span>
+                </h2>
+                <p class="panel-subtitle mb-0">{{ sentences | length }} topics extracted</p>
+            </div>
+            <a href="{{ url_for('ml.index') }}" class="btn btn-outline-glow btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+
+        <div class="topics-structure">
+            {% if sentences %}
+                {% for s in sentences %}
+                    {% if s.is_heading and s.type == 'heading' %}
+                    {# ── Heading ── #}
+                    <div class="topic-heading">
+                        <i class="bi bi-bookmark-fill text-primary me-2"></i>
+                        <span class="topic-heading-text">{{ s.text }}</span>
+                    </div>
+                    {% elif s.type == 'bullet' %}
+                    {# ── Bullet point — NOT clickable (too short) ── #}
+                    <div class="topic-bullet">
+                        <i class="bi bi-dot text-muted"></i>
+                        <span class="topic-bullet-text">{{ s.text }}</span>
+                    </div>
+                    {% else %}
+                    {# ── Clickable topic sentence ── #}
+                    <div class="topic-sentence-item btn btn-outline-glow btn-sm text-start w-100 mb-1"
+                         data-index="{{ s.index }}"
+                         data-text="{{ s.text | e }}"
+                         data-upload-id="{{ upload.id }}">
+                        <span class="topic-sentence-num text-muted me-2">{{ loop.index }}.</span>
+                        <span class="topic-sentence-text">{{ s.text[:180] }}{% if s.text | length > 180 %}…{% endif %}</span>
+                        <span class="topic-predict-badge badge badge-glass ms-auto">
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-inbox text-muted fs-1"></i>
+                <p class="text-muted mt-2 mb-0">No structured topics could be extracted from this upload.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<input type="hidden" id="csrfToken" value="{{ csrf_token() }}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ml.js') }}"></script>
+{% endblock %}

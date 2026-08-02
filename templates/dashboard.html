@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <!-- Welcome -->
+    <section class="dash-welcome glass-panel animate-in" style="--delay: 0">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <p class="dash-eyebrow mb-2">
+                    <i class="bi bi-stars me-1"></i>{{ greeting }}
+                </p>
+                <h1 class="dash-title mb-2">
+                    Welcome back, <span class="text-gradient">{{ current_user.username }}</span>
+                </h1>
+                <p class="dash-subtitle mb-0">
+                    Your AI study hub is ready. Upload notes, take quizzes, and track your progress.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{{ url_for('upload.index') }}" class="btn btn-glow btn-upload-notes">
+                    <i class="bi bi-cloud-arrow-up me-2"></i>Upload Notes
+                </a>
+                <p class="small text-muted mt-2 mb-0">PDF or TXT · up to {{ max_size_mb | default(16) }} MB</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quiz statistics -->
+    <section class="mt-4">
+        <div class="row g-3 g-xl-4">
+            <div class="col-6 col-xl-3 animate-in" style="--delay: 1">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--cyan">
+                        <i class="bi bi-journal-text"></i>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Quizzes Taken</span>
+                        <span class="stat-value">{{ stats.quizzes_taken }}</span>
+                        <span class="stat-delta text-success"><i class="bi bi-arrow-up-short"></i>+3 this week</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3 animate-in" style="--delay: 2">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--violet">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Average Score</span>
+                        <span class="stat-value">{{ stats.avg_score }}%</span>
+                        <span class="stat-delta text-success"><i class="bi bi-arrow-up-short"></i>+5% vs last week</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3 animate-in" style="--delay: 3">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--amber">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Study Hours</span>
+                        <span class="stat-value">{{ stats.study_hours }}h</span>
+                        <span class="stat-delta text-muted">This month</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3 animate-in" style="--delay: 4">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--rose">
+                        <i class="bi bi-fire"></i>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Study Streak</span>
+                        <span class="stat-value">{{ stats.streak_days }} days</span>
+                        <span class="stat-delta text-warning"><i class="bi bi-lightning-fill"></i>Keep it up!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4 mt-1">
+        <!-- Analytics charts -->
+        <div class="col-xl-8">
+            <section class="glass-panel chart-panel animate-in" style="--delay: 5">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Analytics</h2>
+                        <p class="panel-subtitle">Score trends & weekly study activity</p>
+                    </div>
+                    <span class="badge badge-glass">Live preview</span>
+                </div>
+                <div class="row g-4 mt-2">
+                    <div class="col-md-6">
+                        <h3 class="chart-label">Accuracy Trend</h3>
+                        <div class="chart-wrap">
+                            <canvas id="accuracyChart" aria-label="Accuracy trend chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h3 class="chart-label">Weekly Activity</h3>
+                        <div class="chart-wrap">
+                            <canvas id="activityChart" aria-label="Weekly activity chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Weak topics -->
+            <section class="mt-4 animate-in" style="--delay: 6">
+                <div class="panel-header mb-3 px-1">
+                    <h2 class="panel-title">Weak Topics</h2>
+                    <p class="panel-subtitle mb-0">Focus areas recommended by AI</p>
+                </div>
+                <div class="row g-3">
+                    {% for topic in weak_topics %}
+                    <div class="col-md-4">
+                        <div class="weak-topic-card glass-panel h-100">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div class="topic-icon">
+                                    <i class="bi {{ topic.icon }}"></i>
+                                </div>
+                                <span class="badge badge-weak">{{ topic.score }}%</span>
+                            </div>
+                            <h3 class="topic-name">{{ topic.name }}</h3>
+                            <div class="progress progress-glass mt-3" role="progressbar"
+                                 aria-valuenow="{{ topic.score }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: {{ topic.score }}%"></div>
+                            </div>
+                            <a href="#" class="btn btn-sm btn-outline-glow mt-3 w-100">Review Topic</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar column: progress + activity -->
+        <div class="col-xl-4">
+            <!-- Study progress -->
+            <section class="glass-panel progress-panel animate-in" style="--delay: 5">
+                <div class="panel-header">
+                    <h2 class="panel-title">Study Progress</h2>
+                    <p class="panel-subtitle">Monthly goal</p>
+                </div>
+                <div class="progress-ring-wrap text-center my-3">
+                    <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#22d3ee"/>
+                                <stop offset="100%" stop-color="#a78bfa"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-ring-bg" cx="60" cy="60" r="52"/>
+                        <circle class="progress-ring-fill" cx="60" cy="60" r="52"
+                                style="--progress: {{ study_progress }}"/>
+                    </svg>
+                    <div class="progress-ring-label">
+                        <span class="progress-percent">{{ study_progress }}%</span>
+                        <span class="progress-caption">Complete</span>
+                    </div>
+                </div>
+                <ul class="progress-stats list-unstyled mb-0">
+                    <li><span>Quizzes goal</span><strong>18 / 25</strong></li>
+                    <li><span>Notes reviewed</span><strong>12 / 15</strong></li>
+                    <li><span>Hours logged</span><strong>{{ stats.study_hours }} / 20h</strong></li>
+                </ul>
+            </section>
+
+            <!-- Recent activity -->
+            <section class="glass-panel activity-panel mt-4 animate-in" style="--delay: 7">
+                <div class="panel-header">
+                    <h2 class="panel-title">Recent Activity</h2>
+                    <a href="#" class="link-glow small">View all</a>
+                </div>
+                <ul class="activity-list list-unstyled mb-0">
+                    {% for item in recent_activity %}
+                    <li class="activity-item activity-item--{{ item.type }}">
+                        <div class="activity-icon">
+                            <i class="bi {{ item.icon }}"></i>
+                        </div>
+                        <div class="activity-content">
+                            <span class="activity-title">{{ item.title }}</span>
+                            <span class="activity-detail">{{ item.detail }}</span>
+                            <span class="activity-time">{{ item.time }}</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    window.dashboardChartData = {
+        labels: {{ chart_labels | tojson }},
+        accuracy: {{ stats.accuracy_trend | tojson }},
+        activity: {{ stats.weekly_activity | tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

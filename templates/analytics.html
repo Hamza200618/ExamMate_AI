@@ -1,0 +1,443 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics{% endblock %}
+{% block body_class %}dashboard-theme{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="analytics-page">
+    <!-- Header -->
+    <section class="glass-panel analytics-header animate-in" style="--delay: 0">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <p class="dash-eyebrow mb-1"><i class="bi bi-graph-up me-1"></i>Analytics</p>
+                <h1 class="dash-title mb-1">Learning Analytics</h1>
+                <p class="dash-subtitle mb-0">Track your quiz performance, identify weak areas, and improve.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <span class="badge badge-glass"><i class="bi bi-arrows-refresh me-1"></i>Auto-updates</span>
+            </div>
+        </div>
+    </section>
+
+    {% if total_quizzes == 0 %}
+    <!-- Empty state -->
+    <section class="mt-5 animate-in" style="--delay: 1">
+        <div class="glass-panel text-center py-5">
+            <i class="bi bi-bar-chart text-muted" style="font-size: 4rem;"></i>
+            <h3 class="mt-4 fw-semibold">No Data Yet</h3>
+            <p class="text-muted mb-3">Take your first quiz to see analytics here.</p>
+            <a href="{{ url_for('quiz.index') }}" class="btn btn-glow">
+                <i class="bi bi-play-fill me-2"></i>Take a Quiz
+            </a>
+        </div>
+    </section>
+    {% else %}
+
+    <!-- Readiness Score Gauge -->
+    <section class="mt-4 animate-in" style="--delay: 1">
+        <div class="glass-panel readiness-panel">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-4 text-center">
+                    <div class="readiness-gauge-wrap">
+                        <canvas id="readinessGauge" width="200" height="200"></canvas>
+                        <div class="readiness-gauge-center">
+                            <span class="readiness-score-value">{{ readiness_score }}%</span>
+                            <span class="readiness-level {{ readiness_level_class }}">{{ readiness_level }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="readiness-header">
+                        <h2 class="panel-title mb-1"><i class="bi bi-shield-check me-2"></i>Exam Readiness Score</h2>
+                        <p class="panel-subtitle mb-3">Computed from accuracy, consistency, weak topics, and time management</p>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6 col-md-3">
+                            <div class="readiness-dimension">
+                                <div class="dimension-label">
+                                    <span>Accuracy</span>
+                                    <span class="dimension-pct">{{ readiness_breakdown.accuracy_score }}%</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill dim-fill-cyan" style="width:{{ readiness_breakdown.accuracy_score }}%"></div>
+                                </div>
+                                <span class="dimension-weight">40% weight</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="readiness-dimension">
+                                <div class="dimension-label">
+                                    <span>Consistency</span>
+                                    <span class="dimension-pct">{{ readiness_breakdown.consistency_score }}%</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill dim-fill-violet" style="width:{{ readiness_breakdown.consistency_score }}%"></div>
+                                </div>
+                                <span class="dimension-weight">25% weight</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="readiness-dimension">
+                                <div class="dimension-label">
+                                    <span>Weak Topics</span>
+                                    <span class="dimension-pct">{{ readiness_breakdown.weak_topics_score }}%</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill dim-fill-amber" style="width:{{ readiness_breakdown.weak_topics_score }}%"></div>
+                                </div>
+                                <span class="dimension-weight">20% weight</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="readiness-dimension">
+                                <div class="dimension-label">
+                                    <span>Time Mgmt</span>
+                                    <span class="dimension-pct">{{ readiness_breakdown.time_management_score }}%</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill dim-fill-rose" style="width:{{ readiness_breakdown.time_management_score }}%"></div>
+                                </div>
+                                <span class="dimension-weight">15% weight</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stat Cards -->
+    <section class="mt-4 animate-in" style="--delay: 2">
+        <div class="row g-3 g-xl-4">
+            <div class="col-6 col-xl-3">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--cyan"><i class="bi bi-journal-text"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-label">Quizzes Taken</span>
+                        <span class="stat-value">{{ total_quizzes }}</span>
+                        <span class="stat-delta text-muted">{{ total_questions }} questions</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--violet"><i class="bi bi-bullseye"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-label">Average Score</span>
+                        <span class="stat-value">{{ avg_score }}%</span>
+                        <span class="stat-delta text-muted">{{ total_correct }}/{{ total_questions }} correct</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--amber"><i class="bi bi-clock-history"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-label">Study Time</span>
+                        <span class="stat-value">{{ total_time_min }}m</span>
+                        <span class="stat-delta text-muted">{{ avg_time_per_quiz_min }}m per quiz</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card glass-panel h-100">
+                    <div class="stat-icon stat-icon--rose"><i class="bi bi-fire"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-label">Streak</span>
+                        <span class="stat-value">{{ streak_days }} day{% if streak_days != 1 %}s{% endif %}</span>
+                        <span class="stat-delta text-warning"><i class="bi bi-lightning-fill"></i> Keep going!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if comprehension_score is defined %}
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="comprehension-bar glass-panel">
+                    <div class="comprehension-inner">
+                        <div class="comprehension-info">
+                            <i class="bi bi-brain me-2"></i>
+                            <span class="comprehension-label">Summary Comprehension</span>
+                            <span class="comprehension-score">{{ comprehension_score }}%</span>
+                            <span class="comprehension-level comp-level-{{ comprehension_level | lower | replace(" ", "-") }}">{{ comprehension_level }}</span>
+                        </div>
+                        <div class="comprehension-track">
+                            <div class="comprehension-fill comp-fill-{{ comprehension_level | lower | replace(" ", "-") }}" style="width:{{ comprehension_score }}%"></div>
+                        </div>
+                        <span class="comprehension-detail text-muted">
+                            {% if comprehension_breakdown.note %}
+                            {{ comprehension_breakdown.note }}
+                            {% else %}
+                            Based on {{ comprehension_breakdown.quizzes_with_summary }} quiz{% if comprehension_breakdown.quizzes_with_summary != 1 %}zes{% endif %} with summarized content
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- ML Exam Performance Prediction Card -->
+    <section class="mt-4 animate-in" style="--delay: 3">
+        <div class="glass-panel exam-prediction-panel">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-12">
+                    <div class="prediction-header mb-3">
+                        <h2 class="panel-title mb-1"><i class="bi bi-graph-up-arrow me-2" style="color: #22d3ee;"></i>AI Exam Performance Prediction</h2>
+                        <p class="panel-subtitle mb-0">ML-powered forecast based on your quiz history and performance patterns</p>
+                    </div>
+                </div>
+                {% if ml_prediction and ml_prediction.model_ready %}
+                <!-- Prediction Metrics -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="prediction-metric-card text-center">
+                        <div class="metric-ring-wrap">
+                            <svg class="metric-ring" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="52" />
+                                <circle class="ring-fill ring-fill-cyan" cx="60" cy="60" r="52"
+                                    stroke-dasharray="326.73"
+                                    stroke-dashoffset="{{ 326.73 - (326.73 * ml_prediction.readiness / 100) }}" />
+                            </svg>
+                            <div class="metric-ring-center">
+                                <span class="metric-value">{{ ml_prediction.readiness }}%</span>
+                                <span class="metric-label">Readiness</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="prediction-stat-card">
+                        <div class="prediction-stat-icon" style="background: rgba(167,139,250,0.12); color: #a78bfa;">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <div class="prediction-stat-body">
+                            <span class="prediction-stat-label">Predicted Marks</span>
+                            <span class="prediction-stat-value">{{ ml_prediction.predicted_marks }}/100</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="prediction-stat-card">
+                        <div class="prediction-stat-icon" style="background: rgba(251,191,36,0.12); color: #fbbf24;">
+                            <i class="bi bi-award"></i>
+                        </div>
+                        <div class="prediction-stat-body">
+                            <span class="prediction-stat-label">Predicted Grade</span>
+                            <span class="prediction-stat-value prediction-grade">{{ ml_prediction.predicted_grade }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="prediction-stat-card">
+                        <div class="prediction-stat-icon" style="background: rgba(34,197,94,0.12); color: #22c55e;">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div class="prediction-stat-body">
+                            <span class="prediction-stat-label">Confidence</span>
+                            <span class="prediction-stat-value">{{ ml_prediction.confidence }}%</span>
+                        </div>
+                    </div>
+                </div>
+                {% elif ml_prediction and not ml_prediction.model_ready %}
+                <!-- Model not ready state -->
+                <div class="col-12">
+                    <div class="prediction-placeholder text-center py-4">
+                        <i class="bi bi-cpu" style="font-size: 2.5rem; color: var(--dash-muted); opacity: 0.5;"></i>
+                        <h5 class="mt-3 fw-semibold" style="color: var(--dash-muted);">ML Model Not Yet Trained</h5>
+                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Train the performance prediction model to see AI-powered exam forecasts here.</p>
+                        <a href="{{ url_for('ml.index') }}" class="btn btn-outline-glow btn-sm mt-3">
+                            <i class="bi bi-gear me-1"></i>Go to ML Dashboard
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <!-- No data state -->
+                <div class="col-12">
+                    <div class="prediction-placeholder text-center py-4">
+                        <i class="bi bi-bar-chart" style="font-size: 2.5rem; color: var(--dash-muted); opacity: 0.5;"></i>
+                        <h5 class="mt-3 fw-semibold" style="color: var(--dash-muted);">No Quiz Data Yet</h5>
+                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Complete quizzes to unlock AI-powered exam performance predictions.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Student Risk Assessment Card -->
+    <section class="mt-4 animate-in" style="--delay: 4">
+        <div class="glass-panel risk-prediction-panel">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-12">
+                    <div class="prediction-header mb-3">
+                        <h2 class="panel-title mb-1"><i class="bi bi-exclamation-octagon me-2" style="color: #fb7185;"></i>Student Risk Assessment</h2>
+                        <p class="panel-subtitle mb-0">ML-powered risk analysis based on your quiz consistency, weak areas, and study patterns</p>
+                    </div>
+                </div>
+                {% if risk_prediction and risk_prediction.model_ready %}
+                <!-- Risk Level Badge -->
+                <div class="col-lg-4">
+                    <div class="risk-level-display text-center">
+                        <div class="risk-level-icon-wrap mb-2">
+                            {% if risk_prediction.risk_level == "Low" %}
+                            <i class="bi bi-shield-check" style="font-size: 3rem; color: #22c55e;"></i>
+                            {% elif risk_prediction.risk_level == "Medium" %}
+                            <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: #fbbf24;"></i>
+                            {% else %}
+                            <i class="bi bi-x-octagon" style="font-size: 3rem; color: #fb7185;"></i>
+                            {% endif %}
+                        </div>
+                        <span class="risk-level-badge risk-{{ risk_prediction.risk_level | lower }}">
+                            {{ risk_prediction.risk_level }} Risk
+                        </span>
+                        <span class="risk-confidence d-block mt-2 text-muted" style="font-size:0.85rem;">
+                            Confidence: {{ risk_prediction.confidence }}%
+                        </span>
+                    </div>
+                </div>
+                <!-- Recommendation -->
+                <div class="col-lg-8">
+                    <div class="risk-recommendation-card">
+                        <div class="risk-rec-header mb-2">
+                            <i class="bi bi-lightbulb text-warning me-2"></i>
+                            <span class="risk-rec-title fw-semibold">Recommendation</span>
+                        </div>
+                        <p class="risk-rec-text mb-0">{{ risk_prediction.recommendation }}</p>
+                    </div>
+                </div>
+                {% elif risk_prediction and not risk_prediction.model_ready %}
+                <!-- Model not ready state -->
+                <div class="col-12">
+                    <div class="prediction-placeholder text-center py-4">
+                        <i class="bi bi-cpu" style="font-size: 2.5rem; color: var(--dash-muted); opacity: 0.5;"></i>
+                        <h5 class="mt-3 fw-semibold" style="color: var(--dash-muted);">Risk Model Not Yet Trained</h5>
+                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Run risk model training to see your risk assessment here.</p>
+                        <a href="{{ url_for('ml.index') }}" class="btn btn-outline-glow btn-sm mt-3">
+                            <i class="bi bi-gear me-1"></i>Go to ML Dashboard
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <!-- No data state -->
+                <div class="col-12">
+                    <div class="prediction-placeholder text-center py-4">
+                        <i class="bi bi-shield-exclamation" style="font-size: 2.5rem; color: var(--dash-muted); opacity: 0.5;"></i>
+                        <h5 class="mt-3 fw-semibold" style="color: var(--dash-muted);">No Quiz Data Yet</h5>
+                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Complete quizzes to unlock AI-powered risk assessment.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Weak Topics + Mastery -->
+    <div class="row g-4 mt-1">
+        <div class="col-xl-6">
+            <section class="glass-panel animate-in" style="--delay: 6">
+                <div class="panel-header mb-3"><div><h2 class="panel-title"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Weak Areas</h2><p class="panel-subtitle mb-0">Topics requiring attention</p></div></div>
+                {% if weak_topics %}
+                <div class="weak-topics-list">
+                    {% for topic in weak_topics %}
+                    <div class="weak-topic-row">
+                        <span class="weak-topic-name">{{ topic.name[:80] }}</span>
+                        <span class="weak-topic-badge badge bg-danger">{{ topic.count }}x</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0"><i class="bi bi-check-circle text-success me-1"></i>No weak areas detected</p>
+                {% endif %}
+            </section>
+        </div>
+        <div class="col-xl-6">
+            <section class="glass-panel animate-in" style="--delay: 7">
+                <div class="panel-header mb-3"><div><h2 class="panel-title"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Topic Mastery</h2><p class="panel-subtitle mb-0">Average score per topic</p></div></div>
+                {% if mastery_topics %}
+                <div class="mastery-list">
+                    {% for topic in mastery_topics[:10] %}
+                    <div class="mastery-row">
+                        <div class="mastery-info">
+                            <span class="mastery-name">{{ topic.name[:60] }}</span>
+                            <span class="mastery-attempts text-muted">{{ topic.attempts }} attempt{% if topic.attempts != 1 %}s{% endif %}</span>
+                        </div>
+                        <div class="mastery-bar-wrap">
+                            <div class="mastery-bar-bg">
+                                <div class="mastery-bar-fill {% if topic.avg_score >= 75 %}fill-high{% elif topic.avg_score >= 50 %}fill-medium{% else %}fill-low{% endif %}" style="width:{{ topic.avg_score }}%"></div>
+                            </div>
+                            <span class="mastery-score {% if topic.avg_score >= 75 %}text-success{% elif topic.avg_score >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ topic.avg_score }}%</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">No topic data available yet.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    {% if recommendations %}
+    <section class="mt-4 animate-in" style="--delay: 8">
+        <div class="glass-panel">
+            <div class="panel-header mb-3"><div><h2 class="panel-title"><i class="bi bi-lightbulb text-warning me-2"></i>Personalized Recommendations</h2><p class="panel-subtitle mb-0">Based on your performance</p></div></div>
+            <div class="row g-3">
+                {% for rec in recommendations %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="rec-card">
+                        <div class="rec-icon"><i class="bi {{ rec.icon }}"></i></div>
+                        <div class="rec-body">
+                            <h4 class="rec-title">{{ rec.title }}</h4>
+                            <p class="rec-desc">{{ rec.description }}</p>
+                            <a href="{{ rec.url }}" class="btn btn-outline-glow btn-sm mt-2">{{ rec.action }} <i class="bi bi-arrow-right ms-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Recent Quiz History -->
+    {% if quiz_history %}
+    <section class="mt-4 animate-in" style="--delay: 9">
+        <div class="glass-panel">
+            <div class="panel-header mb-3"><div><h2 class="panel-title"><i class="bi bi-clock-history text-primary me-2"></i>Recent Quiz History</h2><p class="panel-subtitle mb-0">Last {{ quiz_history | length }} attempts</p></div><a href="{{ url_for('quiz.index') }}" class="btn btn-outline-glow btn-sm">View All</a></div>
+            <div class="table-responsive">
+                <table class="table quiz-table mb-0">
+                    <thead><tr><th>Topic</th><th>Score</th><th>Date</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                        {% for q in quiz_history %}
+                        <tr>
+                            <td class="quiz-topic-cell">{{ q.topic }}</td>
+                            <td><span class="badge {% if q.passed %}bg-success{% else %}bg-danger{% endif %}">{{ q.score }}/{{ q.total }} ({{ q.percentage }}%)</span></td>
+                            <td class="quiz-date-cell">{{ q.date }} {{ q.time }}</td>
+                            <td class="text-end"><a href="{{ url_for('quiz.result', result_id=q.id) }}" class="btn btn-sm btn-outline-glow"><i class="bi bi-eye me-1"></i>View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+/* Data injected for analytics.js */
+window.scoreBrackets = {{ score_brackets | tojson | safe }};
+</script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}
